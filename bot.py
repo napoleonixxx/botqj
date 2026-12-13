@@ -1,8 +1,6 @@
 import telebot
-from config import TOKEN 
 from datetime import datetime
-
-
+from config import TOKEN
 bot = telebot.TeleBot(TOKEN)
 
 def save_banned_user(user, reason):
@@ -13,7 +11,8 @@ def save_banned_user(user, reason):
 
 @bot.message_handler(commands=['start'])
 def send_welcome(message):
-    bot.reply_to(message, "Привет! Я бот-модератор. Я слежу за порядком в группе, баню за ссылки и голосовые сообщения.")
+    bot.reply_to(message, "Привет! Я бот-модератор.")
+
 
 @bot.message_handler(commands=['ban'])
 def manual_ban(message):
@@ -39,6 +38,7 @@ def manual_ban(message):
         bot.ban_chat_member(chat_id, target_user.id)
         bot.send_message(chat_id, f"Пользователь {target_user.first_name} забанен администратором.")
 
+
 @bot.message_handler(content_types=['voice'])
 def ban_for_voice(message):
     if message.chat.type in ['group', 'supergroup']:
@@ -51,6 +51,13 @@ def ban_for_voice(message):
             bot.ban_chat_member(chat_id, user.id)
             bot.delete_message(chat_id, message.message_id)
             bot.send_message(chat_id, f"Пользователь {user.first_name} забанен за голосовое сообщение!")
+
+
+@bot.message_handler(content_types=['new_chat_members'])
+def make_some(message):
+    bot.send_message(message.chat.id, 'I accepted a new user!')
+    bot.approve_chat_join_request(message.chat.id, message.from_user.id)
+
 
 @bot.message_handler(func=lambda message: True)
 def check_links(message):
@@ -67,7 +74,6 @@ def check_links(message):
                 bot.ban_chat_member(chat_id, user.id)
                 bot.delete_message(chat_id, message.message_id)
                 bot.send_message(chat_id, f"Пользователь {user.first_name} забанен за рекламу/ссылку!")
-
 if __name__ == '__main__':
     print("Бот успешно запущен...")
     bot.infinity_polling()
